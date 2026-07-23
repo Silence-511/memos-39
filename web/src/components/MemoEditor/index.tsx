@@ -112,6 +112,15 @@ const MemoEditorImpl: React.FC<MemoEditorProps> = ({
     editor.scrollToCursor();
   }, []);
 
+  const handleInsertMarkdown = useCallback((markdown: string) => {
+    const editor = editorRef.current;
+    if (!editor) {
+      return;
+    }
+    editor.insertMarkdown(markdown);
+    editor.scrollToCursor();
+  }, []);
+
   const handleTranscribeRecordedAudio = useCallback(
     async (localFile: LocalFile) => {
       if (!canTranscribe) {
@@ -288,6 +297,7 @@ const MemoEditorImpl: React.FC<MemoEditorProps> = ({
             onCancel={onCancel}
             memoName={memoName}
             onAudioRecorderClick={handleAudioRecorderClick}
+            onInsertMarkdown={handleInsertMarkdown}
             isFormattingToolbarVisible={isFormattingToolbarVisible}
             onToggleFormattingToolbar={handleToggleFormattingToolbar}
           />

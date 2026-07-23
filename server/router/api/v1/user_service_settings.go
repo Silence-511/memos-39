@@ -99,6 +99,7 @@ func (s *APIV1Service) UpdateUserSetting(ctx context.Context, request *v1pb.Upda
 			MemoVisibility: generalSetting.GetMemoVisibility(),
 			Locale:         generalSetting.GetLocale(),
 			Theme:          generalSetting.GetTheme(),
+			Wallpaper:      convertUserWallpaperSettingFromStore(generalSetting.GetWallpaper()),
 		}
 
 		incomingGeneral := request.Setting.GetGeneralSetting()
@@ -113,6 +114,8 @@ func (s *APIV1Service) UpdateUserSetting(ctx context.Context, request *v1pb.Upda
 				updatedGeneral.Theme = incomingGeneral.Theme
 			case "locale":
 				updatedGeneral.Locale = incomingGeneral.Locale
+			case "wallpaper":
+				updatedGeneral.Wallpaper = incomingGeneral.GetWallpaper()
 			default:
 				// Ignore unsupported fields.
 			}

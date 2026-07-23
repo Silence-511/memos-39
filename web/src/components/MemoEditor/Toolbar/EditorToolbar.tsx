@@ -13,6 +13,7 @@ export const EditorToolbar: FC<EditorToolbarProps> = ({
   onCancel,
   memoName,
   onAudioRecorderClick,
+  onInsertMarkdown,
   isFormattingToolbarVisible,
   onToggleFormattingToolbar,
 }) => {
@@ -49,6 +50,7 @@ export const EditorToolbar: FC<EditorToolbarProps> = ({
           onToggleFocusMode={handleToggleFocusMode}
           memoName={memoName}
           onAudioRecorderClick={onAudioRecorderClick}
+          onInsertMarkdown={onInsertMarkdown}
           isFormattingToolbarVisible={isFormattingToolbarVisible}
           onToggleFormattingToolbar={onToggleFormattingToolbar}
         />

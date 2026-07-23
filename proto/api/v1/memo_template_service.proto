@@ -1,0 +1,127 @@
+syntax = "proto3";
+
+package memos.api.v1;
+
+import "google/api/annotations.proto";
+import "google/api/client.proto";
+import "google/api/field_behavior.proto";
+import "google/api/resource.proto";
+import "google/protobuf/empty.proto";
+import "google/protobuf/field_mask.proto";
+
+option go_package = "gen/api/v1";
+
+service MemoTemplateService {
+  // ListMemoTemplates returns a user's saved memo templates.
+  rpc ListMemoTemplates(ListMemoTemplatesRequest) returns (ListMemoTemplatesResponse) {
+    option (google.api.http) = {get: "/api/v1/{parent=users/*}/memoTemplates"};
+    option (google.api.method_signature) = "parent";
+  }
+
+  // GetMemoTemplate gets a memo template by name.
+  rpc GetMemoTemplate(GetMemoTemplateRequest) returns (MemoTemplate) {
+    option (google.api.http) = {get: "/api/v1/{name=users/*/memoTemplates/*}"};
+    option (google.api.method_signature) = "name";
+  }
+
+  // CreateMemoTemplate creates a new memo template for a user.
+  rpc CreateMemoTemplate(CreateMemoTemplateRequest) returns (MemoTemplate) {
+    option (google.api.http) = {
+      post: "/api/v1/{parent=users/*}/memoTemplates"
+      body: "memo_template"
+    };
+    option (google.api.method_signature) = "parent,memo_template";
+  }
+
+  // UpdateMemoTemplate updates a memo template for a user.
+  rpc UpdateMemoTemplate(UpdateMemoTemplateRequest) returns (MemoTemplate) {
+    option (google.api.http) = {
+      patch: "/api/v1/{memo_template.name=users/*/memoTemplates/*}"
+      body: "memo_template"
+    };
+    option (google.api.method_signature) = "memo_template,update_mask";
+  }
+
+  // DeleteMemoTemplate deletes a memo template for a user.
+  rpc DeleteMemoTemplate(DeleteMemoTemplateRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = {delete: "/api/v1/{name=users/*/memoTemplates/*}"};
+    option (google.api.method_signature) = "name";
+  }
+}
+
+message MemoTemplate {
+  option (google.api.resource) = {
+    type: "memos.api.v1/MemoTemplate"
+    pattern: "users/{user}/memoTemplates/{memo_template}"
+    singular: "memoTemplate"
+    plural: "memoTemplates"
+  };
+
+  // The resource name of the memo template.
+  // Format: users/{user}/memoTemplates/{memo_template}
+  string name = 1 [(google.api.field_behavior) = IDENTIFIER];
+
+  // The title of the memo template.
+  string title = 2 [(google.api.field_behavior) = REQUIRED];
+
+  // The Markdown content of the memo template.
+  string content = 3 [(google.api.field_behavior) = REQUIRED];
+
+  // Whether this saved template is used by the quick template button.
+  bool is_default = 4;
+}
+
+message ListMemoTemplatesRequest {
+  // Required. The parent resource where memo templates are listed.
+  // Format: users/{user}
+  string parent = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference) = {child_type: "memos.api.v1/MemoTemplate"}
+  ];
+}
+
+message ListMemoTemplatesResponse {
+  // The list of memo templates.
+  repeated MemoTemplate memo_templates = 1;
+}
+
+message GetMemoTemplateRequest {
+  // Required. The resource name of the memo template to retrieve.
+  // Format: users/{user}/memoTemplates/{memo_template}
+  string name = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference) = {type: "memos.api.v1/MemoTemplate"}
+  ];
+}
+
+message CreateMemoTemplateRequest {
+  // Required. The parent resource where this memo template will be created.
+  // Format: users/{user}
+  string parent = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference) = {child_type: "memos.api.v1/MemoTemplate"}
+  ];
+
+  // Required. The memo template to create.
+  MemoTemplate memo_template = 2 [(google.api.field_behavior) = REQUIRED];
+
+  // Optional. If set, validate the request, but do not actually create the memo template.
+  bool validate_only = 3 [(google.api.field_behavior) = OPTIONAL];
+}
+
+message UpdateMemoTemplateRequest {
+  // Required. The memo template resource which replaces the resource on the server.
+  MemoTemplate memo_template = 1 [(google.api.field_behavior) = REQUIRED];
+
+  // Optional. The list of fields to update.
+  google.protobuf.FieldMask update_mask = 2 [(google.api.field_behavior) = OPTIONAL];
+}
+
+message DeleteMemoTemplateRequest {
+  // Required. The resource name of the memo template to delete.
+  // Format: users/{user}/memoTemplates/{memo_template}
+  string name = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference) = {type: "memos.api.v1/MemoTemplate"}
+  ];
+}

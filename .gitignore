@@ -31,3 +31,7 @@ dist
 
 # Frontend test coverage output (Vitest + @vitest/coverage-v8).
 web/coverage/
+
+# Local development runtime data and logs.
+dev-data/
+work-logs/

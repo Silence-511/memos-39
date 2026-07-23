@@ -32,6 +32,7 @@ export interface EditorToolbarProps {
   onCancel?: () => void;
   memoName?: string;
   onAudioRecorderClick: () => void;
+  onInsertMarkdown: (markdown: string) => void;
   /** Whether the formatting toolbar is shown in normal mode (persisted preference). */
   isFormattingToolbarVisible: boolean;
   onToggleFormattingToolbar: () => void;
@@ -70,6 +71,7 @@ export interface InsertMenuProps {
   onToggleFocusMode?: () => void;
   memoName?: string;
   onAudioRecorderClick?: () => void;
+  onInsertMarkdown: (markdown: string) => void;
   /** Persisted toggle for the normal-mode formatting toolbar. */
   isFormattingToolbarVisible?: boolean;
   onToggleFormattingToolbar?: () => void;

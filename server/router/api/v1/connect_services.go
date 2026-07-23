@@ -565,6 +565,48 @@ func (s *ConnectServiceHandler) DeleteShortcut(ctx context.Context, req *connect
 	return connect.NewResponse(resp), nil
 }
 
+// MemoTemplateService
+
+func (s *ConnectServiceHandler) ListMemoTemplates(ctx context.Context, req *connect.Request[v1pb.ListMemoTemplatesRequest]) (*connect.Response[v1pb.ListMemoTemplatesResponse], error) {
+	resp, err := s.APIV1Service.ListMemoTemplates(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
+func (s *ConnectServiceHandler) GetMemoTemplate(ctx context.Context, req *connect.Request[v1pb.GetMemoTemplateRequest]) (*connect.Response[v1pb.MemoTemplate], error) {
+	resp, err := s.APIV1Service.GetMemoTemplate(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
+func (s *ConnectServiceHandler) CreateMemoTemplate(ctx context.Context, req *connect.Request[v1pb.CreateMemoTemplateRequest]) (*connect.Response[v1pb.MemoTemplate], error) {
+	resp, err := s.APIV1Service.CreateMemoTemplate(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
+func (s *ConnectServiceHandler) UpdateMemoTemplate(ctx context.Context, req *connect.Request[v1pb.UpdateMemoTemplateRequest]) (*connect.Response[v1pb.MemoTemplate], error) {
+	resp, err := s.APIV1Service.UpdateMemoTemplate(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
+func (s *ConnectServiceHandler) DeleteMemoTemplate(ctx context.Context, req *connect.Request[v1pb.DeleteMemoTemplateRequest]) (*connect.Response[emptypb.Empty], error) {
+	resp, err := s.APIV1Service.DeleteMemoTemplate(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
 // IdentityProviderService
 
 func (s *ConnectServiceHandler) ListIdentityProviders(ctx context.Context, req *connect.Request[v1pb.ListIdentityProvidersRequest]) (*connect.Response[v1pb.ListIdentityProvidersResponse], error) {

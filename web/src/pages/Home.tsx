@@ -29,7 +29,7 @@ const Home = () => {
   });
 
   return (
-    <div className="w-full min-h-full bg-background text-foreground">
+    <div className="wallpaper-shell w-full min-h-full text-foreground">
       <NewMemoProvider>
         <PagedMemoList
           renderer={(memo: Memo, { compact }) => (

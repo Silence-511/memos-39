@@ -115,6 +115,44 @@ func TestUserTagSettings(t *testing.T) {
 	require.True(t, foundTags)
 }
 
+func TestUserGeneralSettingWallpaper(t *testing.T) {
+	ctx := context.Background()
+	ts := NewTestService(t)
+	defer ts.Cleanup()
+
+	user, err := ts.CreateRegularUser(ctx, "wallpaper-user")
+	require.NoError(t, err)
+	userCtx := ts.CreateUserContext(ctx, user.ID)
+
+	updated, err := ts.Service.UpdateUserSetting(userCtx, &apiv1.UpdateUserSettingRequest{
+		Setting: &apiv1.UserSetting{
+			Name: "users/wallpaper-user/settings/GENERAL",
+			Value: &apiv1.UserSetting_GeneralSetting_{
+				GeneralSetting: &apiv1.UserSetting_GeneralSetting{
+					Wallpaper: &apiv1.UserSetting_WallpaperSetting{
+						Url:      "https://example.com/wallpaper.jpg",
+						Opacity:  72,
+						Blur:     8,
+						Fit:      apiv1.UserSetting_WallpaperSetting_COVER,
+						Enabled:  true,
+					},
+				},
+			},
+		},
+		UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"wallpaper"}},
+	})
+	require.NoError(t, err)
+	require.Equal(t, "https://example.com/wallpaper.jpg", updated.GetGeneralSetting().GetWallpaper().Url)
+	require.Equal(t, int32(72), updated.GetGeneralSetting().GetWallpaper().Opacity)
+	require.Equal(t, int32(8), updated.GetGeneralSetting().GetWallpaper().Blur)
+	require.Equal(t, apiv1.UserSetting_WallpaperSetting_COVER, updated.GetGeneralSetting().GetWallpaper().Fit)
+	require.True(t, updated.GetGeneralSetting().GetWallpaper().Enabled)
+
+	got, err := ts.Service.GetUserSetting(userCtx, &apiv1.GetUserSettingRequest{Name: "users/wallpaper-user/settings/GENERAL"})
+	require.NoError(t, err)
+	require.Equal(t, "https://example.com/wallpaper.jpg", got.GetGeneralSetting().GetWallpaper().Url)
+}
+
 func TestUserTagSettingsRejectInvalidInput(t *testing.T) {
 	ctx := context.Background()
 	ts := NewTestService(t)

@@ -456,6 +456,23 @@ message UserSetting {
     // This references a CSS file in the web/public/themes/ directory.
     // If not set, the default theme will be used.
     string theme = 4 [(google.api.field_behavior) = OPTIONAL];
+    // The user's wallpaper display setting.
+    WallpaperSetting wallpaper = 5 [(google.api.field_behavior) = OPTIONAL];
+  }
+
+  message WallpaperSetting {
+    enum Fit {
+      FIT_UNSPECIFIED = 0;
+      COVER = 1;
+      CONTAIN = 2;
+      REPEAT = 3;
+    }
+
+    string url = 1 [(google.api.field_behavior) = OPTIONAL];
+    int32 opacity = 2 [(google.api.field_behavior) = OPTIONAL];
+    int32 blur = 3 [(google.api.field_behavior) = OPTIONAL];
+    Fit fit = 4 [(google.api.field_behavior) = OPTIONAL];
+    bool enabled = 5 [(google.api.field_behavior) = OPTIONAL];
   }
 
   // Tag metadata for user-specific display rules.

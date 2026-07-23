@@ -213,6 +213,26 @@
       "link-memo": "Link memo",
       "upload-file": "Upload file"
     },
+    "template-menu": {
+      "content": "Template content",
+      "content-placeholder": "Enter the Markdown to insert",
+      "create-template": "New template",
+      "default-template": "Today tasks",
+      "default-template-saved": "Default template updated",
+      "delete-confirm": "Delete this template?",
+      "insert-template": "Insert template",
+      "loading": "Loading...",
+      "login-required": "Sign in to manage templates",
+      "manage-templates": "Manage templates",
+      "no-saved-templates": "No saved templates",
+      "restore-built-in-default-template": "Restore built-in default",
+      "set-default-template": "Set as default",
+      "template": "Templates",
+      "template-deleted": "Template deleted",
+      "template-saved": "Template saved",
+      "title": "Template name",
+      "title-placeholder": "For example: Today tasks"
+    },
     "no-changes-detected": "No changes detected",
     "save": "Save",
     "saving": "Saving...",
@@ -640,11 +660,119 @@
       "memo-defaults-description": "Set the defaults used when composing new memos.",
       "memo-defaults-title": "Memo defaults",
       "theme-description": "Applies the selected theme immediately on this device.",
-      "theme": "Theme"
+      "theme": "Theme",
+      "wallpaper": "Wallpaper",
+      "wallpaper-description": "Set the background for signed-in pages with an uploaded image or image URL.",
+      "wallpaper-url-placeholder": "Enter an image URL",
+      "upload-wallpaper": "Upload wallpaper",
+      "clear-wallpaper": "Clear wallpaper",
+      "wallpaper-opacity": "Opacity",
+      "wallpaper-blur": "Blur",
+      "wallpaper-fit": "Fit",
+      "wallpaper-fit-cover": "Cover",
+      "wallpaper-fit-contain": "Contain",
+      "wallpaper-fit-repeat": "Repeat"
     },
     "shortcut": {
+      "all-shortcuts": "All shortcuts",
+      "create-shortcut": "Create shortcut",
+      "create-success": "Create shortcut successfully",
       "delete-confirm": "Are you sure you want to delete shortcut `{{title}}`?",
-      "delete-success": "Shortcut `{{title}}` deleted successfully"
+      "delete-shortcut": "Delete shortcut",
+      "delete-success": "Shortcut `{{title}}` deleted successfully",
+      "docs": "Docs",
+      "edit-shortcut": "Edit shortcut",
+      "empty-description": "Open the create form to choose an example and add your first filter.",
+      "empty-title": "No shortcuts yet",
+      "examples": {
+        "all-tags-match": {
+          "description": "Every tag must satisfy the predicate (tagged memos only).",
+          "title": "All tags match"
+        },
+        "any-of-these-tags": {
+          "description": "Tags intersect the given set.",
+          "title": "Any of these tags"
+        },
+        "archive-tree": {
+          "description": "Match hierarchical tags by prefix.",
+          "title": "Archive tree"
+        },
+        "content-search": {
+          "description": "Search text inside memo content.",
+          "title": "Content search"
+        },
+        "exactly-these-tags": {
+          "description": "Tagged with exactly this set, nothing more.",
+          "title": "Exactly these tags"
+        },
+        "links-or-code": {
+          "description": "Memos containing links or code blocks.",
+          "title": "Links or code"
+        },
+        "long-notes": {
+          "description": "Memos longer than 280 characters.",
+          "title": "Long notes"
+        },
+        "memos-from-2024": {
+          "description": "Filter by calendar year.",
+          "title": "Memos from 2024"
+        },
+        "one-project-tag": {
+          "description": "Exactly one tag matches the predicate.",
+          "title": "One project tag"
+        },
+        "open-tasks": {
+          "description": "Memos with unfinished tasks.",
+          "title": "Open tasks"
+        },
+        "pinned": {
+          "description": "Only pinned memos.",
+          "title": "Pinned"
+        },
+        "project-tags": {
+          "description": "Match one or more exact tags.",
+          "title": "Project tags"
+        },
+        "public-memos": {
+          "description": "Only public memos.",
+          "title": "Public memos"
+        },
+        "recent-notes": {
+          "description": "Memos created in the last hour.",
+          "title": "Recent notes"
+        },
+        "regex-match": {
+          "description": "Match content with a regular expression.",
+          "title": "Regex match"
+        },
+        "starts-with": {
+          "description": "Memos whose content begins with text (also endsWith).",
+          "title": "Starts with"
+        },
+        "untagged": {
+          "description": "Memos without any tags.",
+          "title": "Untagged"
+        },
+        "weekend-notes": {
+          "description": "Created on a Sunday or Saturday (0 = Sunday).",
+          "title": "Weekend notes"
+        }
+      },
+      "expression-examples": "Expression examples",
+      "filter-help": "Combine expressions with &&, ||, and !. Time fields are timestamps - use now, duration(\"24h\"), timestamp(...), and accessors like created_ts.getFullYear(). Tags support sets.contains/intersects/equivalent and size(content) measures length.",
+      "filter-valid": "Filter expression looks valid",
+      "form-description": "Name the shortcut and define the memo filter expression it should apply.",
+      "no-current-user": "No current user",
+      "page-description": "Create reusable memo filters with fields, operators, time helpers, and tag matching. Use examples as starting points, then validate before saving.",
+      "page-title": "Shortcut filters",
+      "supported-fields": "Supported fields",
+      "title-and-filter-required": "Title and filter cannot be empty",
+      "title-help": "Prefix the title with an emoji if you want it to appear in the sidebar.",
+      "title-placeholder": "Pinned, Recent notes, Work",
+      "update-success": "Update shortcut successfully",
+      "update-shortcut": "Update shortcut",
+      "validate-context": "Validate shortcut filter",
+      "validate": "Validate"
     },
     "sso": {
       "account": "Account",

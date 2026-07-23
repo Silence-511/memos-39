@@ -30,4 +30,40 @@
   body {
     @apply bg-background text-foreground;
   }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background-image: var(--memos-wallpaper-image, none);
+    background-position: center;
+    background-size: var(--memos-wallpaper-size, cover);
+    background-repeat: var(--memos-wallpaper-repeat, no-repeat);
+    opacity: var(--memos-wallpaper-opacity, 0);
+    filter: blur(var(--memos-wallpaper-blur, 0));
+    transform: scale(1.02);
+  }
+
+  #root {
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+  }
+
+  .wallpaper-shell {
+    background-color: color-mix(in oklch, var(--background) 78%, transparent);
+    backdrop-filter: blur(16px);
+  }
+
+  .wallpaper-panel {
+    background-color: color-mix(in oklch, var(--background) 68%, transparent);
+    backdrop-filter: blur(16px);
+  }
+
+  .wallpaper-card {
+    background-color: color-mix(in oklch, var(--background) 90%, transparent);
+    backdrop-filter: blur(12px);
+  }
 }

@@ -147,6 +147,32 @@ func convertUserTagsSettingToStore(setting *v1pb.UserSetting_TagsSetting) *store
 	return &storepb.TagsUserSetting{Tags: tags}
 }
 
+func convertUserWallpaperSettingFromStore(setting *storepb.GeneralUserSetting_WallpaperSetting) *v1pb.UserSetting_WallpaperSetting {
+	if setting == nil {
+		return nil
+	}
+	return &v1pb.UserSetting_WallpaperSetting{
+		Url:     setting.GetUrl(),
+		Opacity: setting.GetOpacity(),
+		Blur:    setting.GetBlur(),
+		Fit:     v1pb.UserSetting_WallpaperSetting_Fit(setting.GetFit()),
+		Enabled: setting.GetEnabled(),
+	}
+}
+
+func convertUserWallpaperSettingToStore(setting *v1pb.UserSetting_WallpaperSetting) *storepb.GeneralUserSetting_WallpaperSetting {
+	if setting == nil {
+		return nil
+	}
+	return &storepb.GeneralUserSetting_WallpaperSetting{
+		Url:     setting.GetUrl(),
+		Opacity: setting.GetOpacity(),
+		Blur:    setting.GetBlur(),
+		Fit:     storepb.GeneralUserSetting_WallpaperSetting_Fit(setting.GetFit()),
+		Enabled: setting.GetEnabled(),
+	}
+}
+
 // convertUserSettingFromStore converts store UserSetting to API UserSetting.
 func convertUserSettingFromStore(storeSetting *storepb.UserSetting, user *store.User, key storepb.UserSetting_Key) *v1pb.UserSetting {
 	if storeSetting == nil {
@@ -190,6 +216,7 @@ func convertUserSettingFromStore(storeSetting *storepb.UserSetting, user *store.
 					Locale:         general.Locale,
 					MemoVisibility: general.MemoVisibility,
 					Theme:          general.Theme,
+					Wallpaper:      convertUserWallpaperSettingFromStore(general.GetWallpaper()),
 				},
 			}
 		} else {
@@ -243,6 +270,7 @@ func convertUserSettingToStore(apiSetting *v1pb.UserSetting, userID int32, key s
 					Locale:         general.Locale,
 					MemoVisibility: general.MemoVisibility,
 					Theme:          general.Theme,
+					Wallpaper:      convertUserWallpaperSettingToStore(general.GetWallpaper()),
 				},
 			}
 		} else {

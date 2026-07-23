@@ -1,5 +1,17 @@
 import { uniqBy } from "lodash-es";
-import { CheckIcon, FileIcon, ImageIcon, LinkIcon, LoaderIcon, MapPinIcon, Maximize2Icon, MicIcon, PlusIcon, TypeIcon } from "lucide-react";
+import {
+  CheckIcon,
+  FileIcon,
+  FileTextIcon,
+  ImageIcon,
+  LinkIcon,
+  LoaderIcon,
+  MapPinIcon,
+  Maximize2Icon,
+  MicIcon,
+  PlusIcon,
+  TypeIcon,
+} from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { LinkMemoDialog, LocationDialog } from "@/components/MemoMetadata";
 import type { MapPoint } from "@/components/map/types";
@@ -12,16 +24,23 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { memoTemplateServiceClient } from "@/connect";
 import { useDebouncedEffect } from "@/hooks";
+import useCurrentUser from "@/hooks/useCurrentUser";
+import { handleError } from "@/lib/error";
 import type { MemoRelation } from "@/types/proto/api/v1/memo_service_pb";
 import { useTranslate } from "@/utils/i18n";
+import { getDefaultMemoTemplateContent, renderMemoTemplateContent } from "@/utils/memo-template";
 import { useFileUpload, useLinkMemo, useLocation } from "../hooks";
 import { useEditorContext, useEditorSelector } from "../state";
 import type { InsertMenuProps } from "../types";
 import type { LocalFile } from "../types/attachment";
+import TemplateManagerDialog from "./TemplateManagerDialog";
+import TemplateMenu from "./TemplateMenu";
 
 const InsertMenu = (props: InsertMenuProps) => {
   const t = useTranslate();
+  const currentUser = useCurrentUser();
   const { actions, dispatch } = useEditorContext();
   const relations = useEditorSelector((s) => s.metadata.relations);
   const {
@@ -35,6 +54,7 @@ const InsertMenu = (props: InsertMenuProps) => {
 
   const [linkDialogOpen, setLinkDialogOpen] = useState(false);
   const [locationDialogOpen, setLocationDialogOpen] = useState(false);
+  const [templateManagerDialogOpen, setTemplateManagerDialogOpen] = useState(false);
 
   const { fileInputRef, selectingFlag, handleFileInputChange, handleUploadClick } = useFileUpload((newFiles: LocalFile[]) => {
     newFiles.forEach((file) => dispatch(actions.addLocalFile(file)));
@@ -122,6 +142,21 @@ const InsertMenu = (props: InsertMenuProps) => {
     handleUploadClick();
   }, [handleUploadClick]);
 
+  const handleDefaultTemplateClick = useCallback(async () => {
+    if (!currentUser) {
+      props.onInsertMarkdown(renderMemoTemplateContent(getDefaultMemoTemplateContent([])));
+      return;
+    }
+
+    try {
+      const response = await memoTemplateServiceClient.listMemoTemplates({ parent: currentUser.name });
+      props.onInsertMarkdown(renderMemoTemplateContent(getDefaultMemoTemplateContent(response.memoTemplates)));
+    } catch (error: unknown) {
+      handleError(error, console.error, { context: "List memo templates" });
+      props.onInsertMarkdown(renderMemoTemplateContent(getDefaultMemoTemplateContent([])));
+    }
+  }, [currentUser, props.onInsertMarkdown]);
+
   // Insert actions (add content).
   const insertItems = [
     { key: "media", label: t("attachment-library.tabs.media"), icon: ImageIcon, onClick: handleMediaUploadClick },
@@ -133,30 +168,47 @@ const InsertMenu = (props: InsertMenuProps) => {
 
   return (
     <>
-      <DropdownMenu>
-        <DropdownMenuTrigger render={<Button variant="secondary" size="icon" disabled={isUploading} />}>
-          {isUploading ? <LoaderIcon className="size-4 animate-spin" /> : <PlusIcon className="size-4" />}
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="start">
-          {insertItems.map((item) => (
-            <DropdownMenuItem key={item.key} onClick={item.onClick}>
-              <item.icon className="w-4 h-4" />
-              {item.label}
+      <div className="flex items-center gap-1">
+        <DropdownMenu>
+          <DropdownMenuTrigger render={<Button variant="secondary" size="icon" disabled={isUploading} />}>
+            {isUploading ? <LoaderIcon className="size-4 animate-spin" /> : <PlusIcon className="size-4" />}
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="start">
+            {insertItems.map((item) => (
+              <DropdownMenuItem key={item.key} onClick={item.onClick}>
+                <item.icon className="w-4 h-4" />
+                {item.label}
+              </DropdownMenuItem>
+            ))}
+            <TemplateMenu onInsertMarkdown={props.onInsertMarkdown} onManageTemplates={() => setTemplateManagerDialogOpen(true)} />
+            <DropdownMenuSeparator />
+            {/* View toggles: focus mode + formatting-toolbar visibility. */}
+            <DropdownMenuItem onClick={onToggleFocusMode}>
+              <Maximize2Icon className="w-4 h-4" />
+              {t("editor.focus-mode")}
             </DropdownMenuItem>
-          ))}
-          <DropdownMenuSeparator />
-          {/* View toggles: focus mode + formatting-toolbar visibility. */}
-          <DropdownMenuItem onClick={onToggleFocusMode}>
-            <Maximize2Icon className="w-4 h-4" />
-            {t("editor.focus-mode")}
-          </DropdownMenuItem>
-          <DropdownMenuItem onClick={onToggleFormattingToolbar}>
-            <TypeIcon className="w-4 h-4" />
-            {t("editor.formatting-toolbar")}
-            {isFormattingToolbarVisible && <CheckIcon className="w-4 h-4 ml-auto" />}
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
+            <DropdownMenuItem onClick={onToggleFormattingToolbar}>
+              <TypeIcon className="w-4 h-4" />
+              {t("editor.formatting-toolbar")}
+              {isFormattingToolbarVisible && <CheckIcon className="w-4 h-4 ml-auto" />}
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+
+        <Button
+          type="button"
+          variant="secondary"
+          size="icon"
+          disabled={isUploading}
+          title={t("editor.template-menu.default-template")}
+          aria-label={t("editor.template-menu.default-template")}
+          onClick={handleDefaultTemplateClick}
+        >
+          <FileTextIcon className="size-4" />
+        </Button>
+      </div>
+
+      <TemplateManagerDialog open={templateManagerDialogOpen} onOpenChange={setTemplateManagerDialogOpen} />
 
       {/* Hidden file input */}
       <input

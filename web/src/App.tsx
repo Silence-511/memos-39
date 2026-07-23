@@ -5,6 +5,7 @@ import { MemoFilterProvider } from "./contexts/MemoFilterContext";
 import useNavigateTo from "./hooks/useNavigateTo";
 import { useUserLocale } from "./hooks/useUserLocale";
 import { useUserTheme } from "./hooks/useUserTheme";
+import { useUserWallpaper } from "./hooks/useUserWallpaper";
 import { cleanupExpiredOAuthState } from "./utils/oauth";
 
 const App = () => {
@@ -14,6 +15,7 @@ const App = () => {
   // Apply user preferences reactively
   useUserLocale();
   useUserTheme();
+  useUserWallpaper();
 
   // Clean up expired OAuth states on app initialization
   useEffect(() => {

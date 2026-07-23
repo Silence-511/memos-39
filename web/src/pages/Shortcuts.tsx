@@ -6,6 +6,7 @@ import {
   Clock3Icon,
   ExternalLinkIcon,
   FilterIcon,
+  type LucideIcon,
   MoreVerticalIcon,
   PencilIcon,
   PinIcon,
@@ -34,115 +35,122 @@ import useLoading from "@/hooks/useLoading";
 import { handleError } from "@/lib/error";
 import { cn } from "@/lib/utils";
 import { Shortcut, ShortcutSchema } from "@/types/proto/api/v1/shortcut_service_pb";
-import { useTranslate } from "@/utils/i18n";
+import { type Translations, useTranslate } from "@/utils/i18n";
 
-const shortcutExamples = [
+interface ShortcutExample {
+  titleKey: Translations;
+  filter: string;
+  descriptionKey: Translations;
+  icon: LucideIcon;
+}
+
+const shortcutExamples: ShortcutExample[] = [
   {
-    title: "Pinned",
+    titleKey: "setting.shortcut.examples.pinned.title",
     filter: "pinned",
-    description: "Only pinned memos.",
+    descriptionKey: "setting.shortcut.examples.pinned.description",
     icon: PinIcon,
   },
   {
-    title: "Recent notes",
+    titleKey: "setting.shortcut.examples.recent-notes.title",
     filter: 'created_ts >= now - duration("1h")',
-    description: "Memos created in the last hour.",
+    descriptionKey: "setting.shortcut.examples.recent-notes.description",
     icon: Clock3Icon,
   },
   {
-    title: "Public memos",
+    titleKey: "setting.shortcut.examples.public-memos.title",
     filter: 'visibility == "PUBLIC"',
-    description: "Only public memos.",
+    descriptionKey: "setting.shortcut.examples.public-memos.description",
     icon: ShieldIcon,
   },
   {
-    title: "Project tags",
+    titleKey: "setting.shortcut.examples.project-tags.title",
     filter: 'tag in ["work", "personal"]',
-    description: "Match one or more exact tags.",
+    descriptionKey: "setting.shortcut.examples.project-tags.description",
     icon: TagsIcon,
   },
   {
-    title: "Untagged",
+    titleKey: "setting.shortcut.examples.untagged.title",
     filter: "size(tags) == 0",
-    description: "Memos without any tags.",
+    descriptionKey: "setting.shortcut.examples.untagged.description",
     icon: TagsIcon,
   },
   {
-    title: "Archive tree",
+    titleKey: "setting.shortcut.examples.archive-tree.title",
     filter: 'tags.exists(t, t.startsWith("archive"))',
-    description: "Match hierarchical tags by prefix.",
+    descriptionKey: "setting.shortcut.examples.archive-tree.description",
     icon: TagsIcon,
   },
   {
-    title: "Open tasks",
+    titleKey: "setting.shortcut.examples.open-tasks.title",
     filter: "has_task_list && has_incomplete_tasks",
-    description: "Memos with unfinished tasks.",
+    descriptionKey: "setting.shortcut.examples.open-tasks.description",
     icon: ClipboardCheckIcon,
   },
   {
-    title: "Links or code",
+    titleKey: "setting.shortcut.examples.links-or-code.title",
     filter: "has_link || has_code",
-    description: "Memos containing links or code blocks.",
+    descriptionKey: "setting.shortcut.examples.links-or-code.description",
     icon: FilterIcon,
   },
   {
-    title: "Content search",
+    titleKey: "setting.shortcut.examples.content-search.title",
     filter: 'content.contains("TODO")',
-    description: "Search text inside memo content.",
+    descriptionKey: "setting.shortcut.examples.content-search.description",
     icon: SearchIcon,
   },
   {
-    title: "Starts with",
+    titleKey: "setting.shortcut.examples.starts-with.title",
     filter: 'content.startsWith("TODO")',
-    description: "Memos whose content begins with text (also endsWith).",
+    descriptionKey: "setting.shortcut.examples.starts-with.description",
     icon: SearchIcon,
   },
   {
-    title: "Regex match",
+    titleKey: "setting.shortcut.examples.regex-match.title",
     filter: 'content.matches("v[0-9]+")',
-    description: "Match content with a regular expression.",
+    descriptionKey: "setting.shortcut.examples.regex-match.description",
     icon: FilterIcon,
   },
   {
-    title: "All tags match",
+    titleKey: "setting.shortcut.examples.all-tags-match.title",
     filter: 'tags.all(t, t.startsWith("work/"))',
-    description: "Every tag must satisfy the predicate (tagged memos only).",
+    descriptionKey: "setting.shortcut.examples.all-tags-match.description",
     icon: TagsIcon,
   },
   {
-    title: "One project tag",
+    titleKey: "setting.shortcut.examples.one-project-tag.title",
     filter: 'tags.exists_one(t, t.startsWith("project/"))',
-    description: "Exactly one tag matches the predicate.",
+    descriptionKey: "setting.shortcut.examples.one-project-tag.description",
     icon: TagsIcon,
   },
   {
-    title: "Any of these tags",
+    titleKey: "setting.shortcut.examples.any-of-these-tags.title",
     filter: 'sets.intersects(tags, ["work", "urgent"])',
-    description: "Tags intersect the given set.",
+    descriptionKey: "setting.shortcut.examples.any-of-these-tags.description",
     icon: TagsIcon,
   },
   {
-    title: "Exactly these tags",
+    titleKey: "setting.shortcut.examples.exactly-these-tags.title",
     filter: 'sets.equivalent(tags, ["inbox"])',
-    description: "Tagged with exactly this set, nothing more.",
+    descriptionKey: "setting.shortcut.examples.exactly-these-tags.description",
     icon: TagsIcon,
   },
   {
-    title: "Memos from 2024",
+    titleKey: "setting.shortcut.examples.memos-from-2024.title",
     filter: "created_ts.getFullYear() == 2024",
-    description: "Filter by calendar year.",
+    descriptionKey: "setting.shortcut.examples.memos-from-2024.description",
     icon: Clock3Icon,
   },
   {
-    title: "Weekend notes",
+    titleKey: "setting.shortcut.examples.weekend-notes.title",
     filter: "created_ts.getDayOfWeek() == 0 || created_ts.getDayOfWeek() == 6",
-    description: "Created on a Sunday or Saturday (0 = Sunday).",
+    descriptionKey: "setting.shortcut.examples.weekend-notes.description",
     icon: Clock3Icon,
   },
   {
-    title: "Long notes",
+    titleKey: "setting.shortcut.examples.long-notes.title",
     filter: "size(content) > 280",
-    description: "Memos longer than 280 characters.",
+    descriptionKey: "setting.shortcut.examples.long-notes.description",
     icon: FilterIcon,
   },
 ];
@@ -169,8 +177,8 @@ const filterFields = [
   "has_code",
   'created_ts >= now - duration("24h")',
   "created_ts.getFullYear() == ...",
-  "created_ts.getMonth() == ... (0 = Jan)",
-  "created_ts.getDayOfWeek() == ... (0 = Sun)",
+  "created_ts.getMonth() == ... (0-11)",
+  "created_ts.getDayOfWeek() == ... (0-6)",
   "updated_ts",
   "now",
   'timestamp("2025-01-01T00:00:00Z")',
@@ -189,7 +197,7 @@ const createEmptyShortcut = () =>
   });
 
 interface ShortcutGuideProps {
-  onUseExample: (example: (typeof shortcutExamples)[number]) => void;
+  onUseExample: (example: ShortcutExample) => void;
 }
 
 interface ShortcutsRouteState {
@@ -198,10 +206,12 @@ interface ShortcutsRouteState {
 }
 
 const ShortcutGuide = ({ onUseExample }: ShortcutGuideProps) => {
+  const t = useTranslate();
+
   return (
     <aside className="flex flex-col gap-5">
       <div className="rounded-lg border border-border p-4">
-        <h2 className="text-sm font-semibold text-foreground">Expression examples</h2>
+        <h2 className="text-sm font-semibold text-foreground">{t("setting.shortcut.expression-examples")}</h2>
         <div className="mt-3 flex flex-col gap-2">
           {shortcutExamples.map((example) => {
             const Icon = example.icon;
@@ -213,10 +223,10 @@ const ShortcutGuide = ({ onUseExample }: ShortcutGuideProps) => {
               >
                 <span className="flex items-center gap-2 text-sm font-medium text-foreground">
                   <Icon className="h-4 w-4 text-muted-foreground group-hover:text-primary" />
-                  {example.title}
+                  {t(example.titleKey)}
                 </span>
                 <span className="mt-1 block font-mono text-xs leading-5 text-muted-foreground">{example.filter}</span>
-                <span className="mt-1 block text-xs leading-5 text-muted-foreground">{example.description}</span>
+                <span className="mt-1 block text-xs leading-5 text-muted-foreground">{t(example.descriptionKey)}</span>
               </div>
             );
           })}
@@ -224,7 +234,7 @@ const ShortcutGuide = ({ onUseExample }: ShortcutGuideProps) => {
       </div>
 
       <div className="rounded-lg border border-border p-4">
-        <h2 className="text-sm font-semibold text-foreground">Supported fields</h2>
+        <h2 className="text-sm font-semibold text-foreground">{t("setting.shortcut.supported-fields")}</h2>
         <div className="mt-3 flex flex-wrap gap-2">
           {filterFields.map((field) => (
             <Badge key={field} variant="secondary" className="font-mono">
@@ -277,11 +287,11 @@ const Shortcuts = () => {
     setDraft((current) => ({ ...current, ...state }));
   };
 
-  const handleUseExample = (example: (typeof shortcutExamples)[number]) => {
+  const handleUseExample = (example: ShortcutExample) => {
     setDraft(
       create(ShortcutSchema, {
         name: draft.name,
-        title: draft.title || example.title,
+        title: draft.title || t(example.titleKey),
         filter: example.filter,
       }),
     );
@@ -311,11 +321,11 @@ const Shortcuts = () => {
 
   const validateDraft = async () => {
     if (!draft.title || !draft.filter) {
-      toast.error("Title and filter cannot be empty");
+      toast.error(t("setting.shortcut.title-and-filter-required"));
       return false;
     }
     if (!user?.name) {
-      toast.error("No current user");
+      toast.error(t("setting.shortcut.no-current-user"));
       return false;
     }
 
@@ -327,11 +337,11 @@ const Shortcuts = () => {
         validateOnly: true,
       });
       validateState.setFinish();
-      toast.success("Filter expression looks valid");
+      toast.success(t("setting.shortcut.filter-valid"));
       return true;
     } catch (error: unknown) {
       await handleError(error, toast.error, {
-        context: "Validate shortcut filter",
+        context: t("setting.shortcut.validate-context"),
         onError: () => validateState.setError(),
       });
       return false;
@@ -340,11 +350,11 @@ const Shortcuts = () => {
 
   const handleCreateShortcut = async () => {
     if (!draft.title || !draft.filter) {
-      toast.error("Title and filter cannot be empty");
+      toast.error(t("setting.shortcut.title-and-filter-required"));
       return;
     }
     if (!user?.name) {
-      toast.error("No current user");
+      toast.error(t("setting.shortcut.no-current-user"));
       return;
     }
 
@@ -358,10 +368,10 @@ const Shortcuts = () => {
       createState.setFinish();
       setDraft(createEmptyShortcut());
       setIsCreateFormOpen(false);
-      toast.success("Create shortcut successfully");
+      toast.success(t("setting.shortcut.create-success"));
     } catch (error: unknown) {
       await handleError(error, toast.error, {
-        context: "Create shortcut",
+        context: t("setting.shortcut.create-shortcut"),
         onError: () => createState.setError(),
       });
     }
@@ -369,7 +379,7 @@ const Shortcuts = () => {
 
   const handleUpdateShortcut = async () => {
     if (!draft.title || !draft.filter) {
-      toast.error("Title and filter cannot be empty");
+      toast.error(t("setting.shortcut.title-and-filter-required"));
       return;
     }
 
@@ -383,10 +393,10 @@ const Shortcuts = () => {
       updateState.setFinish();
       setDraft(createEmptyShortcut());
       setIsCreateFormOpen(false);
-      toast.success("Update shortcut successfully");
+      toast.success(t("setting.shortcut.update-success"));
     } catch (error: unknown) {
       await handleError(error, toast.error, {
-        context: "Update shortcut",
+        context: t("setting.shortcut.update-shortcut"),
         onError: () => updateState.setError(),
       });
     }
@@ -411,7 +421,7 @@ const Shortcuts = () => {
       setDeleteTarget(undefined);
     } catch (error: unknown) {
       await handleError(error, toast.error, {
-        context: "Delete shortcut",
+        context: t("setting.shortcut.delete-shortcut"),
       });
     }
   };
@@ -424,11 +434,8 @@ const Shortcuts = () => {
             <FilterIcon className="h-4 w-4" />
             <span className="text-sm font-medium">{t("common.shortcuts")}</span>
           </div>
-          <h1 className="text-2xl font-semibold tracking-normal text-foreground">Shortcut filters</h1>
-          <p className="max-w-2xl text-sm leading-6 text-muted-foreground">
-            Create reusable memo filters with fields, operators, time helpers, and tag matching. Use examples as starting points, then
-            validate before saving.
-          </p>
+          <h1 className="text-2xl font-semibold tracking-normal text-foreground">{t("setting.shortcut.page-title")}</h1>
+          <p className="max-w-2xl text-sm leading-6 text-muted-foreground">{t("setting.shortcut.page-description")}</p>
         </div>
         <Button onClick={isCreateFormOpen ? handleCloseForm : handleOpenCreateForm}>
           {isCreateFormOpen ? <XIcon className="h-4 w-4" /> : <PlusIcon className="h-4 w-4" />}
@@ -447,10 +454,10 @@ const Shortcuts = () => {
             <div className="grid gap-5 p-4 sm:p-5">
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <h2 className="text-base font-semibold text-foreground">{isEditing ? "Edit shortcut" : "Create shortcut"}</h2>
-                  <p className="mt-1 text-sm text-muted-foreground">
-                    Name the shortcut and define the memo filter expression it should apply.
-                  </p>
+                  <h2 className="text-base font-semibold text-foreground">
+                    {isEditing ? t("setting.shortcut.edit-shortcut") : t("setting.shortcut.create-shortcut")}
+                  </h2>
+                  <p className="mt-1 text-sm text-muted-foreground">{t("setting.shortcut.form-description")}</p>
                 </div>
                 <a
                   className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
@@ -458,7 +465,7 @@ const Shortcuts = () => {
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  Docs
+                  {t("setting.shortcut.docs")}
                   <ExternalLinkIcon className="h-3.5 w-3.5" />
                 </a>
               </div>
@@ -469,12 +476,10 @@ const Shortcuts = () => {
                   <Input
                     id="shortcut-title"
                     value={draft.title}
-                    placeholder="Pinned, Recent notes, Work"
+                    placeholder={t("setting.shortcut.title-placeholder")}
                     onChange={(event) => setDraftState({ title: event.target.value })}
                   />
-                  <p className="text-xs leading-5 text-muted-foreground">
-                    Prefix the title with an emoji if you want it to appear in the sidebar.
-                  </p>
+                  <p className="text-xs leading-5 text-muted-foreground">{t("setting.shortcut.title-help")}</p>
                 </div>
                 <div className="grid gap-2">
                   <Label htmlFor="shortcut-filter">{t("common.filter")}</Label>
@@ -486,21 +491,14 @@ const Shortcuts = () => {
                     placeholder='pinned && tag in ["work"]'
                     onChange={(event) => setDraftState({ filter: event.target.value })}
                   />
-                  <p className="text-xs leading-5 text-muted-foreground">
-                    Combine expressions with <span className="font-mono">&&</span>, <span className="font-mono">||</span>, and{" "}
-                    <span className="font-mono">!</span>. Time fields are timestamps — use <span className="font-mono">now</span>,{" "}
-                    <span className="font-mono">duration("24h")</span>, <span className="font-mono">timestamp(...)</span>, and accessors
-                    like <span className="font-mono">created_ts.getFullYear()</span>. Tags support{" "}
-                    <span className="font-mono">sets.contains/intersects/equivalent</span> and{" "}
-                    <span className="font-mono">size(content)</span> measures length.
-                  </p>
+                  <p className="text-xs leading-5 text-muted-foreground">{t("setting.shortcut.filter-help")}</p>
                 </div>
               </div>
 
               <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
                 <Button variant="outline" disabled={validateState.isLoading || isSaving} onClick={validateDraft}>
                   <CheckCircle2Icon className="h-4 w-4" />
-                  Validate
+                  {t("setting.shortcut.validate")}
                 </Button>
                 <Button disabled={isSaving || validateState.isLoading} onClick={handleSaveShortcut}>
                   <SaveIcon className="h-4 w-4" />
@@ -512,14 +510,14 @@ const Shortcuts = () => {
 
           <div className="flex flex-col gap-3">
             <div className="flex items-center justify-between">
-              <h2 className="text-base font-semibold text-foreground">All shortcuts</h2>
+              <h2 className="text-base font-semibold text-foreground">{t("setting.shortcut.all-shortcuts")}</h2>
               <Badge variant="outline">{shortcuts.length}</Badge>
             </div>
 
             {shortcuts.length === 0 ? (
               <div className="rounded-lg border border-dashed border-border px-4 py-10 text-center">
-                <p className="text-sm font-medium text-foreground">No shortcuts yet</p>
-                <p className="mt-1 text-sm text-muted-foreground">Open the create form to choose an example and add your first filter.</p>
+                <p className="text-sm font-medium text-foreground">{t("setting.shortcut.empty-title")}</p>
+                <p className="mt-1 text-sm text-muted-foreground">{t("setting.shortcut.empty-description")}</p>
               </div>
             ) : (
               <div className="divide-y divide-border overflow-hidden rounded-lg border border-border">
